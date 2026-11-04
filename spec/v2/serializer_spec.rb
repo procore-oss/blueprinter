@@ -405,10 +405,10 @@ describe Blueprinter::V2::Serializer do
   end
 
   it 'uses the core root extension' do
-    result = category_blueprint.render({ name: 'Foo' }, { root: :data }).to_hash
+    result = category_blueprint.render({ name: 'Foo' }, { root: :data, format: :hash })
     expect(result).to eq({ data: { name: 'Foo' } })
 
-    result = category_blueprint.render({ name: 'Foo' }, { root: :data, meta: { links: [] } }).to_hash
+    result = category_blueprint.render({ name: 'Foo' }, { root: :data, meta: { links: [] }, format: :hash })
     expect(result).to eq({ data: { name: 'Foo' }, meta: { links: [] } })
   end
 
@@ -494,10 +494,10 @@ describe Blueprinter::V2::Serializer do
     objects = ->(n) { Array.new(n) { |i| { name: "Widget #{i}", description: 'A widget' } } }
     allocations = lambda do |n|
       objs = objects[n]
-      blueprint.render(objs).to_hash
+      blueprint.render(objs, { format: :hash })
       GC.disable
       before = GC.stat(:total_allocated_objects)
-      blueprint.render(objs).to_hash
+      blueprint.render(objs, { format: :hash })
       GC.stat(:total_allocated_objects) - before
     ensure
       GC.enable

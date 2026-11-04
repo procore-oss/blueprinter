@@ -102,7 +102,7 @@ describe "Blueprinter::V2 around_blueprint_eval" do
       ctx.fields.find { |f| f.name == :description }.options[:exclude_if_nil] = false
     }
 
-    expect(blueprint.render({ id: 42, name: nil, summary: 'foo', description: nil }).to_json).to eq({
+    expect(blueprint.render({ id: 42, name: nil, summary: 'foo', description: nil })).to eq({
       description: nil,
       id: 42,
       summary: 'foo'

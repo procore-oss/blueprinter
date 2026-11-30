@@ -2,7 +2,7 @@
 title: "Making Changes"
 type: how-to
 description: "Take a change from idea to mergeable PR: what every PR needs, and where each kind of change belongs in the code."
-generated: { by: cursor/claude-fable-5.1, at: "2026-10-27T21:01:11Z" }
+generated: { by: opencode/claude-opus-5, at: "2026-11-30T14:02:42Z" }
 verified:
   - { by: human:lessthanjacob, at: "2026-10-29T13:16:45Z" }
 ---
@@ -91,6 +91,8 @@ end
 
 # lib/blueprinter/extensions.rb: pass the object through each extension in turn
 def pre_render(object, blueprint, view, options = {})
+  return object if @extensions.empty?
+
   @extensions.reduce(object) do |acc, ext|
     ext.pre_render(acc, blueprint, view, options)
   end

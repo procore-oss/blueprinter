@@ -1,5 +1,6 @@
 ## Unreleased
 - 💅 [ENHANCEMENT] Marks `Transformer`, `AutoExtractor`, and the `AutoExtractor#extractor` override hook as public API, matching the README's subclassing docs. See [#612](https://github.com/procore-oss/blueprinter/pull/612). Thanks to [@lessthanjacob](https://github.com/lessthanjacob).
+- 🚜 [REFACTOR] Removes per-render allocations and repeated lookups from the render path: view fields and transformers are looked up once per render, `Symbol#to_proc` blocks are detected without `Proc#parameters`, and datetime formatting is skipped when no format is set. Output is unchanged. See [#616](https://github.com/procore-oss/blueprinter/pull/616). Thanks to [@Hamdy](https://github.com/Hamdy).
 
 ## 1.3.0 - 2026/04/14
 - 🚀 [FEATURE] Adds support for `Symbol#to_proc` syntax in fields and identifiers. See [#546](https://github.com/procore-oss/blueprinter/pull/546). Thanks to [@tob1k](https://github.com/tob1k).

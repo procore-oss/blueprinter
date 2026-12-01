@@ -100,7 +100,8 @@ module Blueprinter
       _around(@around_hooks, 0, hook_ctx, NilClass, require_yield: true) do
         # return the inner hook's value, not around_hook's
         result = hook.ext.public_send(hook.target, ctx, &)
-        # nested hooks reuse hook_ctx, so restore it before around_hook resumes
+      ensure
+        # nested hooks reuse hook_ctx, so restore it before around_hook resumes, even after a raise or skip
         fill_hook_ctx(hook_ctx, hook, ctx)
       end
       result

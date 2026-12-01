@@ -359,6 +359,36 @@ describe Blueprinter::Hooks do
       expect(log).to eq [%i[around_field_value around_field_value], %i[around_serialize_object around_serialize_object]]
     end
 
+    it 'keeps each around_hook context intact when a nested hook raises' do
+      log = []
+      inner_ext = Class.new(Blueprinter::Extension) do
+        def initialize
+          around_serialize_object :obj
+          around_field_value :value
+        end
+
+        def obj(ctx) = yield(ctx)
+        def value(_ctx) = raise('boom')
+      end
+      hook_ext = Class.new(Blueprinter::Extension) do
+        define_method(:initialize) { around_hook :hook }
+        define_method(:hook) do |ctx, &blk|
+          before = ctx.hook
+          blk.call
+        rescue StandardError
+          log << [before, ctx.hook]
+          raise
+        end
+      end
+      bp = Class.new(Blueprinter::V2::Base) do
+        add inner_ext.new, hook_ext.new
+        field :name
+      end
+
+      expect { bp.render({ name: 'Foo' }).to_hash }.to raise_error(RuntimeError, 'boom')
+      expect(log).to eq [%i[around_field_value around_field_value], %i[around_serialize_object around_serialize_object]]
+    end
+
     it 'wraps around_result hooks' do
       log = []
       result_ext = Class.new(Blueprinter::Extension) do

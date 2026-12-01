@@ -41,12 +41,10 @@ module Blueprinter
       #   @return [Symbol] Name of the hook being called
       # @!attribute [r] target
       #   @return [Symbol] Name of the extension method being called
-      # @!attribute [r] depth
-      #   @return [Integer] Blueprint depth (1-indexed)
       # @!attribute [r] store
-      #   @return [Hash] Arbitrary store available for this render
+      #   @return [Hash, nil] Arbitrary store available for this render (nil for `around_blueprint_init`)
       # @!attribute [r] depth
-      #   @return [Integer] Current serialization depth
+      #   @return [Integer, nil] Blueprint depth, 1-indexed (nil for `around_blueprint_init`)
       #
       Hook = Struct.new(:blueprint, :fields, :options, :extension, :hook, :target, :store, :depth)
 

@@ -113,8 +113,13 @@ module Blueprinter
       hook_ctx.extension = hook.ext
       hook_ctx.target = hook.target
       hook_ctx.hook = hook.name
-      hook_ctx.store = ctx.store
-      hook_ctx.depth = ctx.is_a?(V2::Context::Result) ? 1 : ctx.depth # around_result wraps the root Blueprint
+      if ctx.is_a? V2::Context::Init # runs when the Blueprint is evaluated, outside any render
+        hook_ctx.store = nil
+        hook_ctx.depth = nil
+      else
+        hook_ctx.store = ctx.store
+        hook_ctx.depth = ctx.is_a?(V2::Context::Result) ? 1 : ctx.depth # around_result wraps the root Blueprint
+      end
     end
   end
 end

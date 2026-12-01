@@ -134,6 +134,24 @@ describe "Blueprinter::V2 around_blueprint_init" do
     expect(ctx_members).to eq %i[blueprint fields options]
   end
 
+  it "is wrapped by around_hook, with no render store or depth" do
+    seen = []
+    watcher = Class.new(Blueprinter::Extension) do
+      define_method(:initialize) { around_hook :watch }
+      define_method(:watch) do |ctx, &next_hook|
+        seen << [ctx.hook, ctx.store, ctx.depth]
+        next_hook.call
+      end
+    end.new
+    blueprint = Class.new(Blueprinter::V2::Base) do
+      field :name
+    end
+    blueprint.add watcher, init_ext { |_ctx| nil }
+
+    expect(blueprint.render_as_hash({ name: 'Foo' })).to eq({ name: 'Foo' })
+    expect(seen).to include [:around_blueprint_init, nil, nil]
+  end
+
   it "raises if the hook doesn't yield" do
     ext = Class.new(Blueprinter::Extension) do
       def initialize = around_blueprint_init :run

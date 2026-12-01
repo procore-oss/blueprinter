@@ -20,6 +20,9 @@ module Blueprinter
         Thread.current[KEY] = previous
       end
 
+      # @return [true | false] Whether a render is in progress on this fiber
+      def self.active? = !Thread.current[KEY].nil?
+
       # @return [State] The state of the enclosing V2 render, or a fresh root state if there isn't one
       def self.current = Thread.current[KEY] || State.new(InstanceCache.new, 1, nil)
     end

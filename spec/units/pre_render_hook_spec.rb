@@ -104,6 +104,20 @@ describe 'V1 pre_render hook' do
     expect(test_blueprint.render_as_hash(obj)[:name]).to eq 'Late'
   end
 
+  it 'runs an extension appended after the first render when hashify is called directly' do
+    obj = OpenStruct.new(id: 42, name: 'Jack')
+    test_blueprint.render_as_hash(obj)
+    late = Class.new(Blueprinter::Extension) do
+      def pre_render(object, _blueprint, _view, _options)
+        obj = object.dup
+        obj.name = 'Late'
+        obj
+      end
+    end
+    Blueprinter.configure { |config| config.extensions << late.new }
+    expect(test_blueprint.hashify(obj, view_name: :default, local_options: {})[:name]).to eq 'Late'
+  end
+
   it 'runs an extension that only defines pre_render' do
     duck = Object.new
     def duck.pre_render(object, _blueprint, _view, _options)

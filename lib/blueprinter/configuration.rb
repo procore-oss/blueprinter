@@ -54,7 +54,7 @@ module Blueprinter
       hooks
     end
 
-    # The hooks as of the last `hooks` call, without re-checking `extensions`. Renders call `hooks` once at the start.
+    # The hooks as of the last `hooks` call, without re-checking `extensions`.
     # @api private
     def current_hooks = @_hooks&.at(1) || hooks
 

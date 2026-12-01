@@ -67,7 +67,7 @@ module Blueprinter
       # @param format [Symbol]
       # @return [Object]
       def to(format)
-        Blueprinter.configuration.hooks # nested V1 blueprints read the cached hooks
+        Blueprinter.configuration.hooks # re-check V1 extensions once per render
         blueprint = @instances.blueprint(@blueprint_class)
         result =
           if @serializer.hooks.registered? :around_result

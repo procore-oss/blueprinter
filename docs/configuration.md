@@ -2,7 +2,7 @@
 title: "Configuration Reference"
 type: reference
 description: "Find out what a configuration option does and when changing it takes effect."
-generated: { by: claude-code/claude-opus-5-5, at: "2026-10-21T22:02:01Z" }
+generated: { by: claude-code/claude-opus-5-5, at: "2026-12-01T17:58:52Z" }
 verified:
   - { by: human:lessthanjacob, at: "2026-10-21T22:30:20Z" }
 ---
@@ -20,7 +20,7 @@ verified:
 | `datetime_format` | `nil` | `DateTimeFormatter`, when a field sets no `:datetime_format`. A `String` is passed to `strftime`, a `Proc` is called, and anything else raises `InvalidDateTimeFormatterError` |
 | `default_transformers` | `[]` | `ViewCollection#build_transformers`, only when a view has no transformers of its own, including inherited and included ones. Any transformer on the blueprint replaces these rather than adding to them |
 | `deprecations` | `:stderror` | `Deprecation.report`. Accepted values are `:silence`, `:stderror`, and `:raise`; anything else behaves as `:stderror` |
-| `extensions` | empty | `Rendering#hashify`. The writer wraps the given `Array` without copying it, and `<<` appends |
+| `extensions` | empty | `Configuration#hooks`, once at the start of each V1 and V2 render, and on each `hashify` called outside a render. It rebuilds the hooks when the list has changed, including through `<<`. The writer stores the given `Array` without copying it |
 | `extractor_default` | `AutoExtractor` | `Configuration#default_extractor`, which memoizes one instance; the writer resets that memo |
 | `field_default` | `nil` | `AutoExtractor`, when an extracted value is `nil` (or matches `:default_if`) and the field sets no `:default` |
 | `generator` | `JSON` | `Configuration#jsonify`, as `generator.public_send(method, data)`, in `render` only |

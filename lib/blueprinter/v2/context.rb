@@ -29,6 +29,9 @@ module Blueprinter
       #
       # The extension hook currently being called.
       #
+      # For `around_blueprint_init`, `blueprint`, `fields`, and `options` are those of {Context::Init}: the Blueprint
+      # class, its configurable fields, and its own options.
+      #
       # @!attribute [r] blueprint
       #   @return [Blueprinter::V2::Base] Instance of the outer Blueprint class
       # @!attribute [r] fields

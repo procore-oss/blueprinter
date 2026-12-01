@@ -451,7 +451,7 @@ module Blueprinter
 
     def register_hook(hook_name, method_name)
       raise ArgumentError, "Invalid hook name: #{hook_name.inspect}" unless HOOKS.include? hook_name
-      raise ArgumentError, "Hook target #{method_name.inspect} must be a public method" unless respond_to? method_name
+      raise ArgumentError, "Hook target #{method_name.inspect} must name a public method" unless respond_to? method_name
 
       _hooks << Hook.new(hook_name, self, method_name).freeze
       _hooks.uniq!

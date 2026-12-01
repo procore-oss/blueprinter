@@ -70,7 +70,14 @@ describe Blueprinter::Hooks do
 
         def result(ctx) = yield(ctx)
       end
-      expect { ext.new }.to raise_error(ArgumentError, /must be a public method/)
+      expect { ext.new }.to raise_error(ArgumentError, /must name a public method/)
+    end
+
+    it 'rejects a missing hook method' do
+      ext = Class.new(Blueprinter::Extension) do
+        def initialize = around_result :typo
+      end
+      expect { ext.new }.to raise_error(ArgumentError, /:typo must name a public method/)
     end
   end
 

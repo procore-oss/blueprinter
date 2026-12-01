@@ -254,7 +254,7 @@ describe 'V1/V2 Compatibility' do
     end
 
     it 'should use the same V2 Blueprint instances from V1' do
-      allow(Blueprinter::V2::InstanceCache).to receive(:new).and_return(instances)
+      expect(Blueprinter::V2::InstanceCache).to receive(:new).once.and_return(instances)
       def instances.blueprints = @instances
       def instances.blueprint_calls = @blueprint_calls ||= {}
       def instances.blueprint(klass)
@@ -288,7 +288,7 @@ describe 'V1/V2 Compatibility' do
 
       barprint = blueprints[:barprint][:extended]
       expect(instances.blueprints[barprint]).to be_a barprint
-      expect(instances.blueprint_calls[barprint].size).to eq 8
+      expect(instances.blueprint_calls[barprint]).to eq 2
     end
   end
 end

@@ -51,11 +51,13 @@ module Blueprinter
     def extract_v2(value, blueprint, local_options, options)
       view = options[:view] || :default
       state = V2::V1Bridge.current
-      args = { instances: state.instances, store: state.store || {}, depth: state.depth + 1 }
+      serializer = blueprint[view].serializer
       if V2::Rendering.collection? value
-        blueprint[view].serializer.collection(value, local_options, **args)
+        serializer.collection(value, local_options, instances: state.instances, store: state.store || {},
+                                                    depth: state.depth + 1)
       else
-        blueprint[view].serializer.object(value, local_options, **args)
+        serializer.object(value, local_options, instances: state.instances, store: state.store || {},
+                                                depth: state.depth + 1)
       end
     end
 

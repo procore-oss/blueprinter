@@ -30,6 +30,8 @@ module Blueprinter
         @configured_fields = finalize_fields(spec.schema.values, spec.options)
         find_used_hooks!
         @needs_field_ctx = needs_field_ctx? @configured_fields
+        @any_associations = @configured_fields.any?(&:association?)
+        compile!
       end
 
       # Serialize a single object.
@@ -54,10 +56,10 @@ module Blueprinter
           @hooks.around(:around_serialize_object, ctx) do |ctx|
             config.options = ctx.options.freeze
             refresh_options(config.options, blueprint_ctx, field_ctx)
-            serialize(config, ctx.object, instances:, store:, depth:, field_ctx:, ctx: blueprint_ctx)
+            serialize(config, ctx.object, instances, store, depth, field_ctx, nil, blueprint_ctx)
           end
         else
-          serialize(config, object, instances:, store:, depth:, field_ctx:, ctx: blueprint_ctx)
+          serialize(config, object, instances, store, depth, field_ctx, nil, blueprint_ctx)
         end
       end
 
@@ -91,14 +93,21 @@ module Blueprinter
       # @return [Array<Blueprinter::V2::Fields::Field>]
       attr_reader :configured_fields
 
+      # The generated `_serialize` for this Blueprint. Read `compiled.source` to see what it serializes to.
+      #
+      # @return [Blueprinter::V2::Compiler::Compiled]
+      attr_reader :compiled
+
       private
 
       def serialize_collection(config, objects, parent:, instances:, store:, depth:)
         ctx = @hook_around_blueprint ? build_object_ctx(config, parent:, store:, depth:) : nil
         field_ctx = @needs_field_ctx ? build_field_ctx(config, store:, depth:) : nil
+        # One Parent for the whole collection: each association sets its field and object before handing it down
+        assoc_parent = @any_associations ? Context::Parent.new(@blueprint_class) : nil
 
         objects.map do |object|
-          serialize(config, object, instances:, store:, depth:, field_ctx:, ctx:)
+          serialize(config, object, instances, store, depth, field_ctx, assoc_parent, ctx)
         end.to_a
       end
 
@@ -116,74 +125,31 @@ module Blueprinter
         Context::Object.new(config.blueprint, @configured_fields, config.options, object, parent, store, depth)
       end
 
-      def serialize(config, object, instances:, store:, depth:, ctx: nil, field_ctx: nil)
+      # Positional arguments, like the generated `_serialize` it calls, because this runs for every object
+      def serialize(config, object, instances, store, depth, field_ctx, assoc_parent, ctx)
         if @hook_around_blueprint
           ctx.object = object
           @hooks.around(:around_blueprint, ctx) do |ctx|
             config.options = ctx.options.freeze
             refresh_options(config.options, field_ctx)
-            _serialize(config, ctx.object, instances:, store:, depth:, ctx: field_ctx)
+            _serialize(config, ctx.object, instances, store, depth, field_ctx, assoc_parent)
           end
         else
-          _serialize(config, object, instances:, store:, depth:, ctx: field_ctx)
+          _serialize(config, object, instances, store, depth, field_ctx, assoc_parent)
         end
       end
 
-      # Long and ugly for performance
-      # rubocop:disable-next Metrics/CyclomaticComplexity, Metrics/MethodLength, Metrics/PerceivedComplexity
-      def _serialize(config, object, instances:, store:, depth:, ctx: nil)
-        ctx&.object = object
-        parent = nil
-        # `each_with_object` would allocate an extra object per serialized object, so build the Hash by hand
-        result = {}
-        # rubocop:disable-next Metrics/BlockLength
-        @configured_fields.each do |field|
-          ctx&.field = field
-          next if field._has_conditional && FieldLogic.skip?(ctx, field)
-
-          # extract value
-          defaulted = false
-          if @any_field_hooks && (field_hook = @field_hooks[field.type])
-            value = catch SIGNAL do
-              @hooks.around(field_hook, ctx) do
-                val = field.block ? field.block.call(object, ctx) : field.extract(object)
-                if field._has_default && FieldLogic.default?(field, val, ctx:)
-                  defaulted = true
-                  FieldLogic.default_value(field, ctx:)
-                else
-                  val
-                end
-              end
-            end
-            next if value == SIG_SKIP
-          else
-            value = field.block ? field.block.call(object, ctx) : field.extract(object)
-            if field._has_default && FieldLogic.default?(field, value, ctx:)
-              defaulted = true
-              value = FieldLogic.default_value(field, ctx:)
-            end
-          end
-
-          # format/serialize and set value
-          result[field.name] =
-            if value.nil?
-              field._exclude_if_nil ? next : nil
-            elsif defaulted
-              value
-            elsif field.type == :field
-              @format ? @formatter.call(config.blueprint, value) : value
-            else
-              parent ||= Context::Parent.new(@blueprint_class)
-              parent.field = field
-              parent.object = object
-              # A field hook may have replaced the options for this association only, so hand those down and reset
-              assoc_options = ctx ? ctx.options : config.options
-              ctx.options = config.options unless assoc_options.equal? config.options
-              field._serializer.serialize(field.blueprint, value, assoc_options, parent:, instances:, store:,
-                                                                                 depth: depth + 1)
-            end
-        end
-        result
+      # Generates this Blueprint's `_serialize` and defines it on this Serializer. The fields were settled when the
+      # Blueprint was evaluated, so this runs exactly once. `compiled.source` is worth reading when a render does
+      # something surprising -- it's the code that actually runs, and what backtraces point at.
+      def compile!
+        compiled = Compiler
+                   .new(blueprint_class: @blueprint_class, formatter: @formatter, hooks: @hooks,
+                        field_hooks: @field_hooks)
+                   .compile(@configured_fields)
+        @compiled = compiled
+        @compiled_constants = compiled.constants
+        singleton_class.class_eval compiled.source, compiled.filename, 1
       end
 
       # Builds the configuration for this Blueprint for a given render.

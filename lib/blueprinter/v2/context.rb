@@ -5,7 +5,7 @@ module Blueprinter
     # Structs passed to if/unless/default Procs, field definition blocks, and extension hooks.
     module Context
       #
-      # A Blueprint or view being evaluated. Passed to `around_blueprint_init` hooks.
+      # A Blueprint or view being evaluated. Passed to `around_blueprint_eval` hooks.
       #
       # Unlike the render contexts there is no object, no `render` options, and no Blueprint instance. This runs once,
       # when the Blueprint class is evaluated, so whatever it decides is baked into the Blueprint and costs nothing at
@@ -19,7 +19,7 @@ module Blueprinter
       # @!attribute [r] options
       #   @return [Hash] Options set on the Blueprint or view. You may modify this Hash.
       #
-      Init = Struct.new(:blueprint, :fields, :options) do
+      Eval = Struct.new(:blueprint, :fields, :options) do
         (members - %i[fields]).each do |attr|
           remove_method("#{attr}=")
           define_method("#{attr}=") { |_| raise BlueprinterError, "Context field `#{attr}` is immutable" }

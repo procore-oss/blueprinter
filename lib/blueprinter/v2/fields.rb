@@ -89,7 +89,7 @@ module Blueprinter
         end
       end
 
-      # Representation of a field that an `around_blueprint_init` hook can modify when the Blueprint is evaluated.
+      # Representation of a field that an `around_blueprint_eval` hook can modify when the Blueprint is evaluated.
       #
       # Altering a configurable field changes how the Blueprint behaves from then on.
       #

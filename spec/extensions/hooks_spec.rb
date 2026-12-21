@@ -20,7 +20,7 @@ describe Blueprinter::Hooks do
 
       def initialize
         @log = []
-        around_blueprint_init :init
+        around_blueprint_eval :init
         around_serialize_object :serialize
       end
 
@@ -42,11 +42,11 @@ describe Blueprinter::Hooks do
 
       def initialize
         @log = []
-        around_blueprint_init :init
+        around_blueprint_eval :init
       end
 
       def init(ctx)
-        log << 'around_blueprint_init'
+        log << 'around_blueprint_eval'
         ctx.fields = ctx.blueprint.class.reflections[:default].ordered.reverse
         yield ctx
       end
@@ -57,7 +57,7 @@ describe Blueprinter::Hooks do
     it 'knows whether it contains certain hooks' do
       hooks = described_class.new [ext1.new, ext2.new]
       expect(hooks.registered? :around_serialize_object).to be true
-      expect(hooks.registered? :around_blueprint_init).to be true
+      expect(hooks.registered? :around_blueprint_eval).to be true
       expect(hooks.registered? :around_result).to be false
     end
   end

@@ -2,12 +2,12 @@
 
 This example alters the `source` of each field to use camel case, leaving the serialized name as-is.
 
-`around_blueprint_init` runs once, when the Blueprint class is evaluated, so this costs nothing per render.
+`around_blueprint_eval` runs once, when the Blueprint class is evaluated, so this costs nothing per render.
 
 ```ruby
 class CamelizedSourceExtension < Blueprinter::Extension
   def initialize
-    around_blueprint_init :camelize_fields
+    around_blueprint_eval :camelize_fields
   end
   
   def camelize_fields(ctx)

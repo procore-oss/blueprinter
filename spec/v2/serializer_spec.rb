@@ -55,13 +55,13 @@ describe Blueprinter::V2::Serializer do
       Class.new(Blueprinter::Extension) do
         def initialize(prefix: 'Name')
           @tmp_prefix = prefix
-          around_blueprint_init :around_blueprint_init_hook
+          around_blueprint_eval :around_blueprint_eval_hook
           around_field_value :around_field_value_hook
           around_object_value :around_object_value_hook
           around_collection_value :around_collection_value_hook
         end
 
-        def around_blueprint_init_hook(ctx)
+        def around_blueprint_eval_hook(ctx)
           @prefix = @tmp_prefix
           yield ctx
         end
@@ -509,12 +509,12 @@ describe Blueprinter::V2::Serializer do
     expect(allocations[110] - allocations[10]).to eq(100)
   end
 
-  it 'runs around_blueprint_init once for each Blueprint in a nested tree, however many renders' do
+  it 'runs around_blueprint_eval once for each Blueprint in a nested tree, however many renders' do
     log = []
     ext = Class.new(Blueprinter::Extension) do
       def initialize(log)
         @log = log
-        around_blueprint_init :hook
+        around_blueprint_eval :hook
       end
 
       def hook(ctx)
@@ -669,9 +669,9 @@ describe Blueprinter::V2::Serializer do
     )
   end
 
-  it "raises if around_blueprint_init doesn't yield" do
+  it "raises if around_blueprint_eval doesn't yield" do
     ext = Class.new(Blueprinter::Extension) do
-      def initialize = around_blueprint_init :hook
+      def initialize = around_blueprint_eval :hook
       def hook(ctx) = true
     end
     application_blueprint.add ext.new

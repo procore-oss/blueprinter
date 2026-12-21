@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-describe "Blueprinter::V2 around_blueprint_init" do
-  # Builds an extension whose `around_blueprint_init` hook runs `block`
+describe "Blueprinter::V2 around_blueprint_eval" do
+  # Builds an extension whose `around_blueprint_eval` hook runs `block`
   def init_ext(&block)
     Class.new(Blueprinter::Extension) do
-      define_method(:initialize) { around_blueprint_init :run }
+      define_method(:initialize) { around_blueprint_eval :run }
       define_method(:run) do |ctx, &next_hook|
         block.call(ctx)
         next_hook.call(ctx)
@@ -136,7 +136,7 @@ describe "Blueprinter::V2 around_blueprint_init" do
 
   it "raises if the hook doesn't yield" do
     ext = Class.new(Blueprinter::Extension) do
-      def initialize = around_blueprint_init :run
+      def initialize = around_blueprint_eval :run
 
       def run(ctx); end
     end.new

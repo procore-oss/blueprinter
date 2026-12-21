@@ -86,7 +86,7 @@ module Blueprinter
       end
 
       # The fields defined on this Blueprint/view in the order they'll be serialized. (Any field changes from
-      # `around_blueprint_init` hooks are already applied.)
+      # `around_blueprint_eval` hooks are already applied.)
       #
       # @return [Array<Blueprinter::V2::Fields::Field>]
       attr_reader :configured_fields

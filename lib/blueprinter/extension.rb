@@ -7,12 +7,12 @@ module Blueprinter
   #
   # = V2 Hooks
   #
-  # V2 hooks come in two classes. *Init hooks* run once, when a Blueprint class is evaluated, and see only the
+  # V2 hooks come in two classes. *Eval hooks* run once, when a Blueprint class is evaluated, and see only the
   # Blueprint's definition. *Render hooks* run during a render and see the objects, options, and results.
   #
-  # == Init hooks
+  # == Eval hooks
   #
-  # - [around_blueprint_init](#around_blueprint_init-instance_method)
+  # - [around_blueprint_eval](#around_blueprint_eval-instance_method)
   #
   # == Render hooks
   #
@@ -93,8 +93,8 @@ module Blueprinter
 
     # Hooks that run once, when a Blueprint class is evaluated.
     # @!visibility private
-    INIT_HOOKS = %i[
-      around_blueprint_init
+    EVAL_HOOKS = %i[
+      around_blueprint_eval
     ].freeze
 
     # Hooks that run during a render.
@@ -112,7 +112,7 @@ module Blueprinter
     ].freeze
 
     # @!visibility private
-    HOOKS = (INIT_HOOKS + RENDER_HOOKS).freeze
+    HOOKS = (EVAL_HOOKS + RENDER_HOOKS).freeze
 
     # If this returns true, `around_hook` will not be called when this extension's hooks are run.
     #
@@ -204,16 +204,16 @@ module Blueprinter
     # @!visibility public
     def around_result(name) = register_hook(:around_result, name)
 
-    # Registers an `around_blueprint_init` hook. Called once per Blueprint and per view, when the class is evaluated,
+    # Registers an `around_blueprint_eval` hook. Called once per Blueprint and per view, when the class is evaluated,
     # before anything has been rendered.
     #
-    # - Argument: {Blueprinter::V2::Context::Init}
+    # - Argument: {Blueprinter::V2::Context::Eval}
     # - Yield: Required
     # - Return: N/A
     # - Perf Impact: None at render time (run once, when the Blueprint is evaluated)
     #
     # ```
-    # def initialize = around_blueprint_init :my_init_hook
+    # def initialize = around_blueprint_eval :my_init_hook
     #
     # def my_init_hook(ctx)
     #   # optionally modify the context before yielding
@@ -230,7 +230,7 @@ module Blueprinter
     #
     # @param name [Symbol] Name of instance method that implements hook
     # @!visibility public
-    def around_blueprint_init(name) = register_hook(:around_blueprint_init, name)
+    def around_blueprint_eval(name) = register_hook(:around_blueprint_eval, name)
 
     # Registers an `around_serialize_object` hook. Called every time a single object is serialized. This includes an object
     # passed to `render` as well as any singular associations defined in Blueprints.

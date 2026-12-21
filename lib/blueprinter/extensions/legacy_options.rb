@@ -141,10 +141,10 @@ module Blueprinter
       V1_COND_ARITY = 3
 
       def initialize
-        around_blueprint_init :init_legacy_conditionals
-        around_blueprint_init :init_legacy_default_ifs
-        around_blueprint_init :init_legacy_field_names
-        around_blueprint_init :init_legacy_extractors
+        around_blueprint_eval :init_legacy_conditionals
+        around_blueprint_eval :init_legacy_default_ifs
+        around_blueprint_eval :init_legacy_field_names
+        around_blueprint_eval :init_legacy_extractors
         around_result :apply_render_view_option
       end
 
@@ -158,7 +158,7 @@ module Blueprinter
         yield ctx
       end
 
-      # @param ctx [Blueprinter::V2::Context::Init]
+      # @param ctx [Blueprinter::V2::Context::Eval]
       # @!visibility private
       def init_legacy_conditionals(ctx)
         blueprint = ctx.blueprint
@@ -176,7 +176,7 @@ module Blueprinter
         yield ctx
       end
 
-      # @param ctx [Blueprinter::V2::Context::Init]
+      # @param ctx [Blueprinter::V2::Context::Eval]
       # @!visibility private
       def init_legacy_default_ifs(ctx)
         blueprint_opts = ctx.options
@@ -189,7 +189,7 @@ module Blueprinter
         yield ctx
       end
 
-      # @param ctx [Blueprinter::V2::Context::Init]
+      # @param ctx [Blueprinter::V2::Context::Eval]
       # @!visibility private
       def init_legacy_field_names(ctx)
         ctx.fields.each do |field|
@@ -201,7 +201,7 @@ module Blueprinter
         yield ctx
       end
 
-      # @param ctx [Blueprinter::V2::Context::Init]
+      # @param ctx [Blueprinter::V2::Context::Eval]
       # @!visibility private
       def init_legacy_extractors(ctx)
         default_extractor = ctx.options[:extractor]

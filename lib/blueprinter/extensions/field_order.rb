@@ -22,10 +22,10 @@ module Blueprinter
       #        return -1, 0, or 1
       def initialize(&sorter)
         @sorter = sorter
-        around_blueprint_init :sort_fields
+        around_blueprint_eval :sort_fields
       end
 
-      # @param ctx [Blueprinter::V2::Context::Init]
+      # @param ctx [Blueprinter::V2::Context::Eval]
       # @!visibility private
       def sort_fields(ctx)
         ctx.fields = ctx.fields.sort(&@sorter)

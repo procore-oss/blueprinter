@@ -40,7 +40,7 @@ module Blueprinter
 
       private
 
-      # Runs any `around_blueprint_init` hooks over this Blueprint/view's fields and options.
+      # Runs any `around_blueprint_eval` hooks over this Blueprint/view's fields and options.
       #
       # These run once, here, rather than on every render, so anything they decide is baked into the spec and costs
       # nothing at render time.
@@ -51,11 +51,11 @@ module Blueprinter
       # @return [Array(Hash, Hash)] The fields and options to use
       def run_init_hooks(exts, fields, opts)
         hooks = Hooks.new(exts)
-        return [fields, opts] unless hooks.registered? :around_blueprint_init
+        return [fields, opts] unless hooks.registered? :around_blueprint_eval
 
-        ctx = Context::Init.new(blueprint, fields.each_value.map(&:to_configurable), opts)
+        ctx = Context::Eval.new(blueprint, fields.each_value.map(&:to_configurable), opts)
         final = nil
-        hooks.around(:around_blueprint_init, ctx, require_yield: true) { |c| final = c }
+        hooks.around(:around_blueprint_eval, ctx, require_yield: true) { |c| final = c }
         [final.fields.to_h { |f| [f.name.to_sym, f.changed? ? f.to_internal : f._original] }, final.options]
       end
 

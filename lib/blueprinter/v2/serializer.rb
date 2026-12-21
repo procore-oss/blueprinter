@@ -11,8 +11,7 @@ module Blueprinter
       SIGNAL = :_blueprinter_signal
       SIG_SKIP = :_blueprinter_signal_skip
 
-      # Blueprint instance & options for a given render. The fields are fixed when the Blueprint is evaluated, so
-      # they're held on the Serializer rather than here.
+      # Blueprint instance & options for a given render.
       #
       # @!attribute [r] blueprint
       #   @return [Blueprinter::V2::Base] Instance of Blueprint to use during a render
@@ -28,9 +27,9 @@ module Blueprinter
         @formatter = Formatter.new(spec.formatters)
         @format = @formatter.any?
         @hooks = Hooks.new([Extensions::Core::Format.new, *spec.extensions, Extensions::Core::Root.new])
-        @default_fields = finalize_fields(spec.schema.values, spec.options)
+        @configured_fields = finalize_fields(spec.schema.values, spec.options)
         find_used_hooks!
-        @needs_field_ctx = needs_field_ctx? @default_fields
+        @needs_field_ctx = needs_field_ctx? @configured_fields
       end
 
       # Serialize a single object.
@@ -86,10 +85,11 @@ module Blueprinter
         end
       end
 
-      # The fields defined on this Blueprint/view in the order they were defined.
+      # The fields defined on this Blueprint/view in the order they'll be serialized. (Any field changes from
+      # `around_blueprint_init` hooks are already applied.)
       #
-      # @return [Array<Blueprinter::V2::Fields>]
-      attr_reader :default_fields
+      # @return [Array<Blueprinter::V2::Fields::Field>]
+      attr_reader :configured_fields
 
       private
 
@@ -109,11 +109,11 @@ module Blueprinter
       end
 
       def build_field_ctx(config, store:, depth:)
-        Context::Field.new(config.blueprint, @default_fields, config.options, nil, nil, store, depth)
+        Context::Field.new(config.blueprint, @configured_fields, config.options, nil, nil, store, depth)
       end
 
       def build_object_ctx(config, store:, depth:, object: nil, parent: nil)
-        Context::Object.new(config.blueprint, @default_fields, config.options, object, parent, store, depth)
+        Context::Object.new(config.blueprint, @configured_fields, config.options, object, parent, store, depth)
       end
 
       def serialize(config, object, instances:, store:, depth:, ctx: nil, field_ctx: nil)
@@ -137,7 +137,7 @@ module Blueprinter
         # `each_with_object` would allocate an extra object per serialized object, so build the Hash by hand
         result = {}
         # rubocop:disable-next Metrics/BlockLength
-        @default_fields.each do |field|
+        @configured_fields.each do |field|
           ctx&.field = field
           next if field._has_conditional && FieldLogic.skip?(ctx, field)
 

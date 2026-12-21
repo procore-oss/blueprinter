@@ -70,7 +70,7 @@ module Blueprinter
         blueprint = @instances.blueprint(@blueprint_class)
         result =
           if @serializer.hooks.registered? :around_result
-            ctx = Context::Result.new(blueprint, @serializer.default_fields, @options, @object, format, store)
+            ctx = Context::Result.new(blueprint, @serializer.configured_fields, @options, @object, format, store)
             @serializer.hooks.around(:around_result, ctx) do |new_ctx|
               if new_ctx.blueprint != blueprint
                 blueprint = new_ctx.blueprint.is_a?(Class) ? new_ctx.blueprint : new_ctx.blueprint.class

@@ -36,7 +36,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e99e181b.js";
+            window.path_to_searchindex_js = "../searchindex-f2d47fe4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-a0ca2d9c.js"></script>
@@ -229,17 +229,17 @@ end
 </code></pre>
 <p>This runs only once per serialized object, so it’s a big improvement. But that could still be hundreds of times, or more, in a large result. Can we do better?</p>
 <h3 id="change-field-config-before-render"><a class="header" href="#change-field-config-before-render">Change field config before render</a></h3>
-<p>What if we could alter the field definitions programatically, before anything is serialized? The <code>around_blueprint_init</code> hook runs only <em>once per Blueprint</em> during a render. It’s quite cheap, and it can alter field definitions.</p>
+<p>What if we could alter the field definitions programatically, before anything is serialized? The <code>around_blueprint_eval</code> hook runs <em>once per Blueprint</em>, when the Blueprint class is evaluated. It isn’t part of a render at all, so it costs nothing per render no matter how much work it does, and it can alter field definitions.</p>
 <pre><code class="language-ruby">class SourceCamelizer &lt; Blueprinter::Extension
   def initialize
-    around_blueprint_init :camelize_sources
+    around_blueprint_eval :camelize_sources
   end
 
-  # @param ctx [Blueprinter::V2::Context::Init]
+  # @param ctx [Blueprinter::V2::Context::Eval]
   def camelize_sources(ctx)
     ctx.fields.each do |field|
       # Camelize the `source` attribute of each field
-      field.source = field.source_str.camelize(:lower).to_sym
+      field.source = field.source.to_s.camelize(:lower).to_sym
     end
     yield ctx
   end

@@ -36,7 +36,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-e99e181b.js";
+            window.path_to_searchindex_js = "../../searchindex-f2d47fe4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-a0ca2d9c.js"></script>
@@ -282,7 +282,7 @@ end
 </code></pre>
 <h3 id="sort_fields_by"><a class="header" href="#sort_fields_by"><code>sort_fields_by</code></a></h3>
 <p>By default V2 serializes fields in the order they were defined. If you want a different order, use the bundled <code>FieldOrder</code> extension or
-the <code>around_blueprint_init</code> extension hook.</p>
+the <code>around_blueprint_eval</code> extension hook.</p>
 <p>The following replicates legacy/V1’s default field order of “alphabetical with <em>id</em> first”:</p>
 <pre><code class="language-ruby">add Blueprinter::Extensions::FieldOrder.new { |a, b|
   if a.name == :id

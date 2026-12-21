@@ -37,7 +37,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-e99e181b.js";
+            window.path_to_searchindex_js = "searchindex-f2d47fe4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-a0ca2d9c.js"></script>
@@ -417,7 +417,7 @@ end
 </code></pre>
 <h3 id="sort_fields_by"><a class="header" href="#sort_fields_by"><code>sort_fields_by</code></a></h3>
 <p>By default V2 serializes fields in the order they were defined. If you want a different order, use the bundled <code>FieldOrder</code> extension or
-the <code>around_blueprint_init</code> extension hook.</p>
+the <code>around_blueprint_eval</code> extension hook.</p>
 <p>The following replicates legacy/V1’s default field order of “alphabetical with <em>id</em> first”:</p>
 <pre><code class="language-ruby">add Blueprinter::Extensions::FieldOrder.new { |a, b|
   if a.name == :id
@@ -985,14 +985,15 @@ end
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="camelize-fields"><a class="header" href="#camelize-fields">Camelize Fields</a></h1>
 <p>This example alters the <code>source</code> of each field to use camel case, leaving the serialized name as-is.</p>
+<p><code>around_blueprint_eval</code> runs once, when the Blueprint class is evaluated, so this costs nothing per render.</p>
 <pre><code class="language-ruby">class CamelizedSourceExtension &lt; Blueprinter::Extension
   def initialize
-    around_blueprint_init :camelize_fields
+    around_blueprint_eval :camelize_fields
   end
   
   def camelize_fields(ctx)
     ctx.fields.each do |field|
-      field.source = field.source_str.camelize(:lower).to_sym
+      field.source = field.source.to_s.camelize(:lower).to_sym
     end
     yield ctx
   end
@@ -1088,17 +1089,17 @@ end
 </code></pre>
 <p>This runs only once per serialized object, so it’s a big improvement. But that could still be hundreds of times, or more, in a large result. Can we do better?</p>
 <h3 id="change-field-config-before-render"><a class="header" href="#change-field-config-before-render">Change field config before render</a></h3>
-<p>What if we could alter the field definitions programatically, before anything is serialized? The <code>around_blueprint_init</code> hook runs only <em>once per Blueprint</em> during a render. It’s quite cheap, and it can alter field definitions.</p>
+<p>What if we could alter the field definitions programatically, before anything is serialized? The <code>around_blueprint_eval</code> hook runs <em>once per Blueprint</em>, when the Blueprint class is evaluated. It isn’t part of a render at all, so it costs nothing per render no matter how much work it does, and it can alter field definitions.</p>
 <pre><code class="language-ruby">class SourceCamelizer &lt; Blueprinter::Extension
   def initialize
-    around_blueprint_init :camelize_sources
+    around_blueprint_eval :camelize_sources
   end
 
-  # @param ctx [Blueprinter::V2::Context::Init]
+  # @param ctx [Blueprinter::V2::Context::Eval]
   def camelize_sources(ctx)
     ctx.fields.each do |field|
       # Camelize the `source` attribute of each field
-      field.source = field.source_str.camelize(:lower).to_sym
+      field.source = field.source.to_s.camelize(:lower).to_sym
     end
     yield ctx
   end

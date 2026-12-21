@@ -145,7 +145,7 @@ end
 ### `sort_fields_by`
 
 By default V2 serializes fields in the order they were defined. If you want a different order, use the bundled `FieldOrder` extension or
-the `around_blueprint_init` extension hook.
+the `around_blueprint_eval` extension hook.
 
 The following replicates legacy/V1's default field order of "alphabetical with _id_ first":
 
